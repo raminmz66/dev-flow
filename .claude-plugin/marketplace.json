@@ -12,8 +12,8 @@
     {
       "name": "humanizer",
       "source": {
-        "source": "github",
-        "repo": "blader/humanizer",
+        "source": "url",
+        "url": "https://github.com/blader/humanizer.git",
         "sha": "0ef9fe5bc3572734fd3ae6c448fe00a30cd5dcf0"
       },
       "description": "Rewrites AI-sounding text. By blader, pinned to a reviewed commit (v3.1.0)."
@@ -21,8 +21,8 @@
     {
       "name": "persian-writing",
       "source": {
-        "source": "github",
-        "repo": "ali2000hos/persian-writing",
+        "source": "url",
+        "url": "https://github.com/ali2000hos/persian-writing.git",
         "sha": "75fcdf313fab65d6d205500ca50f9cb52db25783"
       },
       "description": "Persian writing and right-to-left documents. By ali2000hos, pinned to a reviewed commit (v1.4.0)."
