@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Findings</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e2e2dc;--accent:#2b59c3;--high:#c0392b;--med:#9a5b00;--low:#5d6566;--judg:#8e44ad;--chip:#efefea}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201e;--text:#ececea;--muted:#9a9a94;--line:#33332f;--accent:#7aa2ff;--chip:#2a2a27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 140px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.group{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:28px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 10px}
+.card.discuss{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.flip{border-style:dashed}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.num{font-weight:700}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.tag.high{color:#fff;background:var(--high)}.tag.med{color:#fff;background:var(--med)}.tag.low{color:#fff;background:var(--low)}.tag.judg{color:#fff;background:var(--judg)}
+.title{font-weight:600;flex:1 1 300px}
+.loc{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.body{margin:6px 0 10px;color:var(--text)}
+.rec{font-size:14px;margin:0 0 10px}
+.rec b{color:var(--accent)}
+.choices{display:flex;gap:6px;flex-wrap:wrap}
+.choices label{border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:14px;user-select:none}
+.choices input{margin:0 6px 0 0}
+.choices label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
+footer .in{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#out{display:block;flex:1 1 300px;overflow-wrap:anywhere;font:14px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text)}
+button{font:inherit;padding:8px 14px;border-radius:7px;border:0;background:var(--accent);color:var(--bg);cursor:pointer}
+#ok{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="h1"></h1>
+<p class="sub" id="sub"></p>
+
+<div id="list"></div>
+</main>
+
+<footer><div class="in">
+<code id="out"></code>
+<button id="copy">Copy</button><span id="ok"></span>
+</div></footer>
+
+<script id="findings" type="application/json">
+{"title": "sample", "findings": [
+ {"title":"Reset token never expires","loc":"app/auth/reset.py:42","body":"Tokens stay valid forever. A leaked email link works months later.","rec":"Fix: expire tokens after 30 minutes, add a test for the expired path.","act":"fix","sev":"high","src":"final review"},
+ {"title":"Variable named tkn instead of token","loc":"app/auth/reset.py:40-70","body":"Style only.","rec":"Skip. Noise in the diff, no real gain.","act":"skip","sev":"low","src":"final review"}
+]}
+</script>
+<script>
+const D=JSON.parse(document.getElementById("findings").textContent);
+const F=D.findings;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+$("h1").textContent="Review findings: "+D.title;
+$("sub").append(F.length+(F.length===1?" finding":" findings")+". Each one starts on my recommendation. Change only the ones you want: ",el("b",0,"Opposite")," = do the reverse, no talk. ",el("b",0,"Discuss")," = we go through it in chat. Then copy the line at the bottom and paste it to me.");
+document.title="Review findings: "+D.title;
+const list=$("list"),out=$("out"),ok=$("ok"),sevName={high:"high",med:"medium",low:"low",judg:"judgment call"};
+let last="";
+F.forEach((f,i)=>{const n=i+1,g=f.act==="fix"?"Recommend: fix":"Recommend: keep / skip";
+ if(g!==last){list.append(el("div","group",g));last=g}
+ const c=el("div","card");c.id="c"+n;
+ const top=el("div","top");
+ top.append(el("span","num","#"+n),el("span","title",f.title),el("span","tag "+f.sev,sevName[f.sev]||f.sev),el("span","tag",f.src));
+ const rec=el("div","rec","My call: ");rec.append(el("b",0,f.rec));
+ const ch=el("div","choices");
+ [["ok","Go with my call",1],["flip","Opposite ("+(f.act==="fix"?"don't fix":"fix it")+")"],["talk","Discuss"]].forEach(([v,t,chk])=>{
+  const l=el("label"),r=el("input");r.type="radio";r.name="r"+n;r.value=v;r.checked=!!chk;l.append(r,t);ch.append(l)});
+ c.append(top,el("div","loc",f.loc),el("div","body",f.body),rec,ch);list.append(c)});
+function upd(){const d=[],o=[];F.forEach((_,i)=>{const n=i+1,v=document.querySelector(`input[name=r${n}]:checked`).value;
+ $("c"+n).className="card"+(v==="talk"?" discuss":v==="flip"?" flip":"");
+ if(v==="talk")d.push(n);if(v==="flip")o.push(n)});
+ out.textContent=(!d.length&&!o.length)?"review: all ok":"review:"+(d.length?" discuss "+d.join(","):"")+(o.length?(d.length?";":"")+" opposite "+o.join(","):"")+"; rest ok"}
+document.addEventListener("change",upd);upd();
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);ok.textContent="Copied"}catch{getSelection().selectAllChildren(out);ok.textContent="Press Ctrl+C"}};
+</script>
+</body>
+</html>

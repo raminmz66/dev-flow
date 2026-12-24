@@ -1,0 +1,11 @@
+{
+  "name": "dev-flow",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

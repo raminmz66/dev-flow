@@ -1,0 +1,13 @@
+{
+  "name": "dev",
+  "description": "One flow from a request to a merge: brainstorm, spec, plan, build, review, verify and finish.",
+  "author": { "name": "raminmz66" },
+  "repository": "https://github.com/raminmz66/dev-flow",
+  "license": "MIT",
+  "dependencies": [
+    "humanizer",
+    { "name": "superpowers", "marketplace": "claude-plugins-official" },
+    { "name": "ponytail", "marketplace": "ponytail" },
+    { "name": "impeccable", "marketplace": "impeccable" }
+  ]
+}
